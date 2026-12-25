@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1320">
+  <title>碧蓝航线 装备码查询</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>碧蓝航线 装备码查询</h1>
+        <p class="sub">粘贴游戏内装备码，自动显示装备图片、名称与强化等级</p>
+      </div>
+      <div class="meta">
+        <span id="dataTime">数据加载中</span>
+      </div>
+    </header>
+
+    <section class="panel">
+      <label for="codeInput">装备码或装备 ID（支持多行批量）</label>
+      <textarea id="codeInput" rows="3" spellcheck="false" placeholder="例如 MUExQS8wL1BJTy8wLzBcMA=="></textarea>
+      <div class="actions">
+        <button id="queryBtn" class="btn primary" type="button">查询</button>
+        <button id="exampleBtn" class="btn" type="button">填入示例</button>
+        <button id="copyBtn" class="btn" type="button">复制输入</button>
+        <button id="clearBtn" class="btn" type="button">清空</button>
+      </div>
+      <div id="error" class="error hidden" role="alert"></div>
+    </section>
+
+    <main id="results"></main>
+
+    <footer>
+      装备名称与图标来自 <a href="https://wiki.biligame.com/blhx/%E8%88%B0%E9%98%9F%E6%A8%A1%E6%8B%9F%E5%99%A8" target="_blank" rel="noopener">碧蓝航线 WIKI 碧蓝海事局</a>，遵循 CC BY-NC-SA 3.0，仅限非商业用途。
+    </footer>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

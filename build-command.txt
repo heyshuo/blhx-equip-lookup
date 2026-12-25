@@ -1,0 +1,1 @@
+$tag = Get-Date -Format 'yyyyMMdd-HHmmss'; $image = "blhx-equip-lookup:$tag"; docker build -t $image .
