@@ -16,8 +16,12 @@ try {
       process.exit(0);
     }
   }
-  const result = await syncEquipmentData(dataFile);
-  console.log(`同步完成 ${result.updatedAt}，装备 ${result.equipment}，兵装 ${result.spWeapon}`);
+  const result = await syncEquipmentData(dataFile, { force: process.argv.includes('--force') });
+  if (result.skipped) {
+    console.log(`源页面未变化，跳过完整同步（上次 ${result.updatedAt}）`);
+  } else {
+    console.log(`同步完成 ${result.updatedAt}，装备 ${result.equipment}，兵装 ${result.spWeapon}`);
+  }
 } catch (err) {
   console.error(`同步失败：${err.message}`);
   process.exitCode = 1;

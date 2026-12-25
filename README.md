@@ -18,12 +18,13 @@ node server.mjs
 
 同步完全由服务端定时执行，页面没有手动同步按钮，也不提供手动同步接口。
 
-- 启动时若本地数据超过 6 小时或缺失，自动同步一次
-- 运行中每 6 小时后台同步一次，间隔可用 `SYNC_INTERVAL_MS` 环境变量调整
+- 启动时若本地数据超过 24 小时或缺失，自动同步一次
+- 运行中每 24 小时后台同步一次，间隔可用 `SYNC_INTERVAL_MS` 环境变量调整
+- 每次先轻量查询 WIKI 三个源页面的修订号，没有变化就跳过完整 HTML 抓取；超过 7 天会强制完整刷新一次
 - 同步失败时保留上一次可用的数据，不会清空页面
 - 页面右上角只显示数据更新时间
 
-数据落在 `data/equipment.json`，同时随镜像打包。镜像内更新后的文件在容器重建时会回到构建时的快照，随后服务会自动重新同步。
+k3s 部署里通过 PVC `blhx-equip-lookup-data` 把 `/app/data` 持久化，同步结果跨 Pod 重启和换镜像保留，减少对 WIKI 的重复请求。镜像内也打包了一份初始快照作为兜底。
 
 ## 构建镜像
 
@@ -72,7 +73,7 @@ k3s kubectl patch deployment blhx-equip-lookup --type=json \
   -p='[{"op":"add","path":"/spec/template/spec/imagePullSecrets","value":[{"name":"ghcr-pull"}]}]'
 ```
 
-`k3s/blhx-equip-lookup-deployment.yaml` 按 Kubernetes 常规实践配置了标准标签、滚动更新、资源请求与限制、非 root 运行（UID/GID 10001）、能力裁剪、启动与就绪存活探针，以及关闭 ServiceAccount Token 自动挂载。定时同步需要写入 `/app/data/equipment.json`，所以根文件系统保持可写，镜像里已把 `/app` 属主设为 UID 10001 的 `appuser` 用户。
+`k3s/blhx-equip-lookup-deployment.yaml` 按 Kubernetes 常规实践配置了标准标签、滚动更新、资源请求与限制、非 root 运行（UID/GID 10001）、能力裁剪、启动与就绪存活探针，以及关闭 ServiceAccount Token 自动挂载。清单内自带 `blhx-equip-lookup-data` PVC（20Mi，默认 local-path）挂载到 `/app/data`，`fsGroup: 10001` 保证非 root 用户可写；镜像里已把 `/app` 属主设为 UID 10001 的 `appuser` 用户。
 
 ## 装备码格式
 

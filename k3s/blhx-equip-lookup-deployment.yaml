@@ -1,3 +1,17 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: blhx-equip-lookup-data
+  labels:
+    app.kubernetes.io/name: blhx-equip-lookup
+    app.kubernetes.io/instance: blhx-equip-lookup
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Mi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -27,6 +41,10 @@ spec:
     spec:
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 30
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: blhx-equip-lookup-data
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -36,7 +54,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: blhx-equip-lookup:20261225-203044
+          image: ghcr.io/heyshuo/blhx-equip-lookup:20261225-203530
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -48,7 +66,7 @@ spec:
             - name: HOST
               value: "0.0.0.0"
             - name: SYNC_INTERVAL_MS
-              value: "21600000"
+              value: "86400000"
           resources:
             requests:
               cpu: 10m
@@ -62,6 +80,9 @@ spec:
               drop: [ALL]
             # 定时同步会写入 /app/data/equipment.json，根文件系统需可写
             readOnlyRootFilesystem: false
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
           startupProbe:
             httpGet:
               path: /api/data

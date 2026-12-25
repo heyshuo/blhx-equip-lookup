@@ -9,7 +9,7 @@ const dataFile = resolve(root, 'data/equipment.json');
 const publicDir = resolve(root, 'public');
 const port = Number(process.env.PORT || 8080);
 const host = process.env.HOST || '0.0.0.0';
-const syncInterval = Number(process.env.SYNC_INTERVAL_MS || 6 * 3600 * 1000);
+const syncInterval = Number(process.env.SYNC_INTERVAL_MS || 24 * 3600 * 1000);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -32,6 +32,10 @@ async function runSync() {
   syncing = true;
   try {
     const summary = await syncEquipmentData(dataFile);
+    if (summary.skipped) {
+      console.log(`[sync] 源页面未变化，跳过完整同步（上次 ${summary.updatedAt}）`);
+      return { ok: true, ...summary };
+    }
     cache = await readEquipmentData(dataFile);
     lastSyncError = '';
     console.log(`[sync] 完成 ${summary.updatedAt}，装备 ${summary.equipment}，兵装 ${summary.spWeapon}`);
