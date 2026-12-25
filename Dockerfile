@@ -11,8 +11,10 @@ COPY public ./public
 COPY data ./data
 COPY server.mjs ./
 
-RUN chown -R node:node /app
-USER node
+RUN addgroup -g 10001 -S appuser \
+    && adduser -u 10001 -S -G appuser -H -D appuser \
+    && chown -R 10001:10001 /app
+USER 10001:10001
 
 EXPOSE 8080
 CMD ["node", "server.mjs"]

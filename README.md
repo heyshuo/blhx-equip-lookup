@@ -70,8 +70,7 @@ k3s kubectl patch deployment blhx-equip-lookup --type=json \
   -p='[{"op":"add","path":"/spec/template/spec/imagePullSecrets","value":[{"name":"ghcr-pull"}]}]'
 ```
 
-`k3s/deployment.yaml` 按 Kubernetes 常规实践配置了标准标签、滚动更新、资源请求与限制、非 root 运行、能力裁剪、启动与就绪存活探针，以及关闭 ServiceAccount Token 自动挂载。定时同步需要写入 `/app/data/equipment.json`，所以根文件系统保持可写，镜像里已把 `/app` 属主设为 `node` 用户。
-
+`k3s/deployment.yaml` 按 Kubernetes 常规实践配置了标准标签、滚动更新、资源请求与限制、非 root 运行、能力裁剪、启动与就绪存活探针，以及关闭 ServiceAccount Token 自动挂载。定时同步需要写入 `/app/data/equipment.json`，所以根文件系统保持可写，镜像里已把 `/app` 属主设为 UID 10001 的 `appuser` 用户。
 
 ## 装备码格式
 
