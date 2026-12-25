@@ -45,21 +45,23 @@ $tag = Get-Date -Format 'yyyyMMdd-HHmmss'; $image = "blhx-equip-lookup:$tag"; do
 
 ## 在 k3s 中拉取并部署
 
-仓库设为 Public 时，k3s 可以直接拉 GHCR 镜像，不需要创建拉取密钥。把 `k3s/deployment.yaml` 上传到 k3s 服务器，用 Actions Summary 里的完整镜像地址替换占位符并应用
+主清单是 `k3s/blhx-equip-lookup-deployment.yaml`，当前镜像为本地标签 `blhx-equip-lookup:20261225-203044`。
+
+Windows 上构建并导出同名 tar，WinSCP 传到 k3s 服务器后导入到 containerd
 
 ```bash
-IMAGE="ghcr.io/heyshuo/blhx-equip-lookup:20261225-194320"
-sed "s|ghcr.io/heyshuo/blhx-equip-lookup:REPLACE_WITH_TAG|${IMAGE}|g" k3s/deployment.yaml | k3s kubectl apply -f -
+sudo k3s ctr images import /tmp/blhx-equip-lookup-20261225-203044.tar
+k3s kubectl apply -f k3s/blhx-equip-lookup-deployment.yaml
 k3s kubectl -n default rollout status deployment/blhx-equip-lookup
 ```
 
-以后每次 Actions 出新版镜像，直接更新 Deployment 的镜像即可
+以后换新版镜像，直接更新 Deployment 的镜像即可
 
 ```bash
-k3s kubectl set image deployment/blhx-equip-lookup web="${IMAGE}"
+k3s kubectl set image deployment/blhx-equip-lookup web="blhx-equip-lookup:新标签"
 ```
 
-如果仓库是 Private，先在 k3s 节点用命令行创建拉取密钥，令牌从 GitHub 的 Packages 设置里生成，不要写进 YAML
+如果改用 GitHub Actions 推到 GHCR 的镜像，把清单里的 `image` 换成 `ghcr.io/heyshuo/blhx-equip-lookup:对应标签`。Public 仓库不需要拉取密钥；Private 仓库先在 k3s 节点用命令行创建拉取密钥，令牌不要写进 YAML
 
 ```bash
 k3s kubectl create secret docker-registry ghcr-pull \
@@ -70,7 +72,7 @@ k3s kubectl patch deployment blhx-equip-lookup --type=json \
   -p='[{"op":"add","path":"/spec/template/spec/imagePullSecrets","value":[{"name":"ghcr-pull"}]}]'
 ```
 
-`k3s/deployment.yaml` 按 Kubernetes 常规实践配置了标准标签、滚动更新、资源请求与限制、非 root 运行、能力裁剪、启动与就绪存活探针，以及关闭 ServiceAccount Token 自动挂载。定时同步需要写入 `/app/data/equipment.json`，所以根文件系统保持可写，镜像里已把 `/app` 属主设为 UID 10001 的 `appuser` 用户。
+`k3s/blhx-equip-lookup-deployment.yaml` 按 Kubernetes 常规实践配置了标准标签、滚动更新、资源请求与限制、非 root 运行（UID/GID 10001）、能力裁剪、启动与就绪存活探针，以及关闭 ServiceAccount Token 自动挂载。定时同步需要写入 `/app/data/equipment.json`，所以根文件系统保持可写，镜像里已把 `/app` 属主设为 UID 10001 的 `appuser` 用户。
 
 ## 装备码格式
 

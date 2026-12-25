@@ -36,7 +36,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/heyshuo/blhx-equip-lookup:REPLACE_WITH_TAG
+          image: blhx-equip-lookup:20261225-203044
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
