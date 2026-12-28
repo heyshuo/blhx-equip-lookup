@@ -2,19 +2,9 @@
 
 输入游戏内导出的装备码，页面显示 6 个槽位的装备图标、中文名称和强化等级。也支持直接输入单个装备 ID 查一件。
 
-## 运行
-
-本地开发
-
-```powershell
-node server.mjs
-```
-
-打开 <http://localhost:8080>
-
 ## 数据同步
 
-装备数据来自碧蓝航线 WIKI 舰队模拟器页面，包含 906 件装备、273 件特殊兵装和全部图标直链。新增装备后不需要改代码，同步一次即可。
+装备数据来自碧蓝航线 WIKI 舰队模拟器页面。
 
 同步完全由服务端定时执行，页面没有手动同步按钮，也不提供手动同步接口。
 
@@ -24,73 +14,7 @@ node server.mjs
 - 同步失败时保留上一次可用的数据，不会清空页面
 - 页面右上角只显示数据更新时间
 
-k3s 部署里通过 PVC `blhx-equip-lookup-data` 把 `/app/data` 持久化，同步结果跨 Pod 重启和换镜像保留，减少对 WIKI 的重复请求。镜像内也打包了一份初始快照作为兜底。
-
-## 构建镜像
-
-只在推送 Git 标签时构建并推送镜像到 GHCR。推送 `main` 或在 Actions 页面手动点 Run workflow 都不会构建。
-
-```powershell
-git tag 1.0.0
-git push origin 1.0.0
-```
-
-- 镜像地址是 `ghcr.io/heyshuo/blhx-equip-lookup`，全部小写，由 `${{ github.repository }}` 自动生成
-- 镜像标签等于 Git 标签名，例如 `1.0.0` 对应 `ghcr.io/heyshuo/blhx-equip-lookup:1.0.0`
-- 不生成 `latest` 标签，也不再生成时间戳标签
-- 只构建 `linux/amd64`，关闭 provenance attestation，GHCR 里不会出现 `unknown` 架构
-- 构建前会尝试同步一次 WIKI 最新数据，失败则沿用仓库内的数据快照
-- 权限使用 GitHub 内置的 `GITHUB_TOKEN`，不用额外配置 Secret
-
-构建完成后，在 Actions 运行页的 Summary 里会直接给出完整镜像地址和可复制的更新命令。
-
-本地构建仍可用 `build-command.txt` 里的命令，适合测试
-
-```powershell
-$tag = Get-Date -Format 'yyyyMMdd-HHmmss'; $image = "blhx-equip-lookup:$tag"; docker build -t $image .
-```
-
-## 在 k3s 中拉取并部署
-
-主清单是 `k3s/blhx-equip-lookup.yaml`，当前镜像为 `ghcr.io/heyshuo/blhx-equip-lookup:1.0.0`。
-
-直接应用清单即可拉取 GHCR 镜像
-
-```bash
-k3s kubectl apply -f k3s/blhx-equip-lookup.yaml
-k3s kubectl -n default rollout status deployment/blhx-equip-lookup
-```
-
-以后换新版镜像，直接更新 Deployment 的镜像即可
-
-```bash
-k3s kubectl set image deployment/blhx-equip-lookup web="ghcr.io/heyshuo/blhx-equip-lookup:新标签"
-```
-
-Public 仓库不需要拉取密钥。Private 仓库先在 k3s 节点用命令行创建拉取密钥，令牌不要写进 YAML
-
-```bash
-k3s kubectl create secret docker-registry ghcr-pull \
-  --docker-server=ghcr.io \
-  --docker-username=你的GitHub用户名 \
-  --docker-password=你的GHCR令牌
-k3s kubectl patch deployment blhx-equip-lookup --type=json \
-  -p='[{"op":"add","path":"/spec/template/spec/imagePullSecrets","value":[{"name":"ghcr-pull"}]}]'
-```
-
-`k3s/blhx-equip-lookup.yaml` 按 Kubernetes 常规实践配置了标准标签、滚动更新、资源请求与限制、非 root 运行（UID/GID 10001）、能力裁剪、启动与就绪存活探针，以及关闭 ServiceAccount Token 自动挂载。清单内自带 `blhx-equip-lookup-data` PVC（20Mi，默认 local-path）挂载到 `/app/data`，`fsGroup: 10001` 保证非 root 用户可写；镜像里已把 `/app` 属主设为 UID 10001 的 `appuser` 用户。
-
-## 装备码格式
-
-Base64 解码后形如 `1A1A/0/PIO/0/0\0`。5 个普通装备栏用 `/` 分隔，第 5 栏与特殊兵装用 `\` 分隔，`0` 表示空槽。每段是大写 32 进制，数值等于 `装备ID + 强化等级`。解码模块在 `lib/decode.mjs`，普通装备与特殊兵装分别查表，避免两者 ID 相同造成串号。
-
-## 测试
-
-```powershell
-node --test
-```
-
-包含 4 个真实装备码、单 ID 查询和错误输入的用例。
+k3s 部署里通过 PVC `blhx-equip-lookup-data` 把 `/app/data` 持久化，同步结果跨 Pod 重启和换镜像保留，减少对 WIKI 的重复请求。
 
 ## 数据来源与版权
 
