@@ -11,6 +11,17 @@ spec:
   resources:
     requests:
       storage: 20Mi
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: blhx-equip-lookup
+  labels:
+    app.kubernetes.io/name: blhx-equip-lookup
+    app.kubernetes.io/instance: blhx-equip-lookup
+automountServiceAccountToken: false
+
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -39,22 +50,30 @@ spec:
         app.kubernetes.io/name: blhx-equip-lookup
         app.kubernetes.io/instance: blhx-equip-lookup
     spec:
+      serviceAccountName: blhx-equip-lookup
       automountServiceAccountToken: false
+      enableServiceLinks: false
       terminationGracePeriodSeconds: 30
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: blhx-equip-lookup-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
         fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/heyshuo/blhx-equip-lookup:20261225-214819
+          image: ghcr.io/heyshuo/blhx-equip-lookup:1.0.0
+          # 镜像策略：无同一大版本内自动更新的浮动标签，固定到具体版本标签
+          # 并显式设置 imagePullPolicy: IfNotPresent，避免意外拉取新镜像导致滚动更新
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -71,30 +90,43 @@ spec:
             requests:
               cpu: 10m
               memory: 32Mi
+              ephemeral-storage: 16Mi
             limits:
               cpu: 100m
               memory: 256Mi
+              ephemeral-storage: 64Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
-            # 定时同步会写入 /app/data/equipment.json，根文件系统需可写
-            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+            # 定时同步写入 /app/data/equipment.json，落在 PVC 上
+            readOnlyRootFilesystem: true
           volumeMounts:
             - name: data
               mountPath: /app/data
+            - name: tmp
+              mountPath: /tmp
           startupProbe:
             httpGet:
               path: /api/data
               port: http
             periodSeconds: 5
+            timeoutSeconds: 3
             failureThreshold: 12
+            successThreshold: 1
           readinessProbe:
             httpGet:
               path: /api/data
               port: http
             periodSeconds: 10
             timeoutSeconds: 3
+            failureThreshold: 2
+            successThreshold: 1
           livenessProbe:
             httpGet:
               path: /api/data
@@ -102,6 +134,7 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 3
             failureThreshold: 3
+            successThreshold: 1
 
 ---
 apiVersion: v1
@@ -122,3 +155,53 @@ spec:
       targetPort: http
       protocol: TCP
       appProtocol: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: blhx-equip-lookup
+  labels:
+    app.kubernetes.io/name: blhx-equip-lookup
+    app.kubernetes.io/instance: blhx-equip-lookup
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: blhx-equip-lookup
+      app.kubernetes.io/instance: blhx-equip-lookup
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: blhx-equip-lookup-ingress
+  labels:
+    app.kubernetes.io/name: blhx-equip-lookup
+    app.kubernetes.io/instance: blhx-equip-lookup
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: blhx-equip-lookup
+      app.kubernetes.io/instance: blhx-equip-lookup
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8080
+      from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: default
+          podSelector:
+            matchLabels:
+              app: cloudflared-dingshuo
+        - ipBlock:
+            cidr: 192.168.50.0/24

@@ -2,8 +2,7 @@ name: Build and Push GHCR Image
 
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
+    tags: ['*']
 
 permissions:
   contents: read
@@ -25,7 +24,7 @@ jobs:
       - name: Compute image tag
         id: tag
         run: |
-          TAG="$(TZ=Asia/Shanghai date +%Y%m%d-%H%M%S)"
+          TAG="${GITHUB_REF_NAME}"
           IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${TAG}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"

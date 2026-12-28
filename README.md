@@ -28,11 +28,16 @@ k3s 部署里通过 PVC `blhx-equip-lookup-data` 把 `/app/data` 持久化，同
 
 ## 构建镜像
 
-推送到 GitHub 的 `main` 分支，或在 Actions 页面手动点 Run workflow，会自动构建并推送镜像到 GHCR。
+只在推送 Git 标签时构建并推送镜像到 GHCR。推送 `main` 或在 Actions 页面手动点 Run workflow 都不会构建。
+
+```powershell
+git tag 1.0.0
+git push origin 1.0.0
+```
 
 - 镜像地址是 `ghcr.io/heyshuo/blhx-equip-lookup`，全部小写，由 `${{ github.repository }}` 自动生成
-- 标签取北京时间当前日期和时间，格式 `YYYYMMDD-HHMMSS`，例如 `20261225-194320`
-- 不生成 `latest` 标签，每次构建都是独立标签
+- 镜像标签等于 Git 标签名，例如 `1.0.0` 对应 `ghcr.io/heyshuo/blhx-equip-lookup:1.0.0`
+- 不生成 `latest` 标签，也不再生成时间戳标签
 - 构建前会尝试同步一次 WIKI 最新数据，失败则沿用仓库内的数据快照
 - 权限使用 GitHub 内置的 `GITHUB_TOKEN`，不用额外配置 Secret
 
@@ -46,23 +51,22 @@ $tag = Get-Date -Format 'yyyyMMdd-HHmmss'; $image = "blhx-equip-lookup:$tag"; do
 
 ## 在 k3s 中拉取并部署
 
-主清单是 `k3s/blhx-equip-lookup-deployment.yaml`，当前镜像为本地标签 `blhx-equip-lookup:20261225-203044`。
+主清单是 `k3s/blhx-equip-lookup.yaml`，当前镜像为 `ghcr.io/heyshuo/blhx-equip-lookup:1.0.0`。
 
-Windows 上构建并导出同名 tar，WinSCP 传到 k3s 服务器后导入到 containerd
+直接应用清单即可拉取 GHCR 镜像
 
 ```bash
-sudo k3s ctr images import /tmp/blhx-equip-lookup-20261225-203044.tar
-k3s kubectl apply -f k3s/blhx-equip-lookup-deployment.yaml
+k3s kubectl apply -f k3s/blhx-equip-lookup.yaml
 k3s kubectl -n default rollout status deployment/blhx-equip-lookup
 ```
 
 以后换新版镜像，直接更新 Deployment 的镜像即可
 
 ```bash
-k3s kubectl set image deployment/blhx-equip-lookup web="blhx-equip-lookup:新标签"
+k3s kubectl set image deployment/blhx-equip-lookup web="ghcr.io/heyshuo/blhx-equip-lookup:新标签"
 ```
 
-如果改用 GitHub Actions 推到 GHCR 的镜像，把清单里的 `image` 换成 `ghcr.io/heyshuo/blhx-equip-lookup:对应标签`。Public 仓库不需要拉取密钥；Private 仓库先在 k3s 节点用命令行创建拉取密钥，令牌不要写进 YAML
+Public 仓库不需要拉取密钥。Private 仓库先在 k3s 节点用命令行创建拉取密钥，令牌不要写进 YAML
 
 ```bash
 k3s kubectl create secret docker-registry ghcr-pull \
@@ -73,7 +77,7 @@ k3s kubectl patch deployment blhx-equip-lookup --type=json \
   -p='[{"op":"add","path":"/spec/template/spec/imagePullSecrets","value":[{"name":"ghcr-pull"}]}]'
 ```
 
-`k3s/blhx-equip-lookup-deployment.yaml` 按 Kubernetes 常规实践配置了标准标签、滚动更新、资源请求与限制、非 root 运行（UID/GID 10001）、能力裁剪、启动与就绪存活探针，以及关闭 ServiceAccount Token 自动挂载。清单内自带 `blhx-equip-lookup-data` PVC（20Mi，默认 local-path）挂载到 `/app/data`，`fsGroup: 10001` 保证非 root 用户可写；镜像里已把 `/app` 属主设为 UID 10001 的 `appuser` 用户。
+`k3s/blhx-equip-lookup.yaml` 按 Kubernetes 常规实践配置了标准标签、滚动更新、资源请求与限制、非 root 运行（UID/GID 10001）、能力裁剪、启动与就绪存活探针，以及关闭 ServiceAccount Token 自动挂载。清单内自带 `blhx-equip-lookup-data` PVC（20Mi，默认 local-path）挂载到 `/app/data`，`fsGroup: 10001` 保证非 root 用户可写；镜像里已把 `/app` 属主设为 UID 10001 的 `appuser` 用户。
 
 ## 装备码格式
 
