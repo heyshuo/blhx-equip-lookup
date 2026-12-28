@@ -38,6 +38,7 @@ git push origin 1.0.0
 - 镜像地址是 `ghcr.io/heyshuo/blhx-equip-lookup`，全部小写，由 `${{ github.repository }}` 自动生成
 - 镜像标签等于 Git 标签名，例如 `1.0.0` 对应 `ghcr.io/heyshuo/blhx-equip-lookup:1.0.0`
 - 不生成 `latest` 标签，也不再生成时间戳标签
+- 只构建 `linux/amd64`，关闭 provenance attestation，GHCR 里不会出现 `unknown` 架构
 - 构建前会尝试同步一次 WIKI 最新数据，失败则沿用仓库内的数据快照
 - 权限使用 GitHub 内置的 `GITHUB_TOKEN`，不用额外配置 Secret
 

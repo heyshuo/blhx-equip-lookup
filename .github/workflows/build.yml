@@ -45,6 +45,9 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.tag.outputs.image }}
+          platforms: linux/amd64
+          provenance: false
+          sbom: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
