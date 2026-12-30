@@ -5,6 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: blhx-equip-lookup
     app.kubernetes.io/instance: blhx-equip-lookup
+    app.kubernetes.io/version: "1.0.0"
 spec:
   accessModes:
     - ReadWriteOnce
@@ -20,6 +21,7 @@ metadata:
   labels:
     app.kubernetes.io/name: blhx-equip-lookup
     app.kubernetes.io/instance: blhx-equip-lookup
+    app.kubernetes.io/version: "1.0.0"
 automountServiceAccountToken: false
 
 ---
@@ -30,6 +32,7 @@ metadata:
   labels:
     app.kubernetes.io/name: blhx-equip-lookup
     app.kubernetes.io/instance: blhx-equip-lookup
+    app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: kubectl
 spec:
   replicas: 1
@@ -144,6 +147,7 @@ metadata:
   labels:
     app.kubernetes.io/name: blhx-equip-lookup
     app.kubernetes.io/instance: blhx-equip-lookup
+    app.kubernetes.io/version: "1.0.0"
 spec:
   type: ClusterIP
   selector:
@@ -164,6 +168,7 @@ metadata:
   labels:
     app.kubernetes.io/name: blhx-equip-lookup
     app.kubernetes.io/instance: blhx-equip-lookup
+    app.kubernetes.io/version: "1.0.0"
 spec:
   minAvailable: 1
   selector:
@@ -179,6 +184,7 @@ metadata:
   labels:
     app.kubernetes.io/name: blhx-equip-lookup
     app.kubernetes.io/instance: blhx-equip-lookup
+    app.kubernetes.io/version: "1.0.0"
 spec:
   podSelector:
     matchLabels:
