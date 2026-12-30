@@ -2,7 +2,7 @@ name: Build and Push GHCR Image
 
 on:
   push:
-    tags: ['*']
+    tags: ["*"]
 
 permissions:
   contents: write

@@ -1,6 +1,11 @@
 {
-  "updatedAt": "2026-12-25T11:33:19.357Z",
+  "updatedAt": "2026-12-30T18:55:49.275Z",
   "source": "https://wiki.biligame.com/blhx/%E8%88%B0%E9%98%9F%E6%A8%A1%E6%8B%9F%E5%99%A8",
+  "sourceRevisions": {
+    "模块:装备数据": 429321,
+    "模块:舰队模拟器": 417717,
+    "舰队模拟器": 318881
+  },
   "equipment": {
     "500": {
       "id": "500",
@@ -3021,7 +3026,7 @@
     "26560": {
       "id": "26560",
       "name": "双联装113mm高射炮Mark 7T0",
-      "icon": "https://patchwiki.biligame.com/images/blhx/4/4b/tdde0g28vc1y30ka3bvqihtp6p4ng78.jpg",
+      "icon": "https://patchwiki.biligame.com/images/blhx/4/4b/0wertxd5khkgtnjqxfv2h9gddie604m.jpg",
       "rarity": 6,
       "type": 6,
       "tech": 0
@@ -3773,7 +3778,7 @@
     "34340": {
       "id": "34340",
       "name": "460mm连装炮T0",
-      "icon": "https://patchwiki.biligame.com/images/blhx/f/fd/p1oes3pzvh1gk92hebh9aoftv6lca7q.jpg",
+      "icon": "https://patchwiki.biligame.com/images/blhx/f/fd/lqf0br593mg5p20uacryocmpftt47bt.jpg",
       "rarity": 5,
       "type": 4,
       "tech": 0
@@ -6573,7 +6578,7 @@
     "95780": {
       "id": "95780",
       "name": "SAIMAN 200T0",
-      "icon": "https://patchwiki.biligame.com/images/blhx/9/9e/s0q4ea9cocotjf5m5us11sbe6eadzej.jpg",
+      "icon": "https://patchwiki.biligame.com/images/blhx/9/9e/0stfefuza7ocbms7x7ilipluz80ca0k.jpg",
       "rarity": 3,
       "type": 7,
       "tech": 0
@@ -6597,7 +6602,7 @@
     "95860": {
       "id": "95860",
       "name": "Re.2001 ORT0",
-      "icon": "https://patchwiki.biligame.com/images/blhx/c/c6/9yxn5welfqo32dh4sh7ylibw17gi1le.jpg",
+      "icon": "https://patchwiki.biligame.com/images/blhx/c/c6/cjf2fr9k1fowqgxykgq497088rjr6ge.jpg",
       "rarity": 5,
       "type": 7,
       "tech": 0
@@ -6605,7 +6610,7 @@
     "95880": {
       "id": "95880",
       "name": "试作舰载型Re.2001GT0",
-      "icon": "https://patchwiki.biligame.com/images/blhx/1/19/f0l7etlfj2xfdipo6407l9blsv5qp1z.jpg",
+      "icon": "https://patchwiki.biligame.com/images/blhx/1/19/55jcxotferyqco4cn3xumqj2fd1t28v.jpg",
       "rarity": 5,
       "type": 8,
       "tech": 0
